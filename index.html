@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ambient Seamless Looper</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header__content">
+                <h1 class="header__title">Ambient Seamless Looper</h1>
+                <div class="header__actions">
+                    <button class="btn btn--primary" id="generateCommand">Generate FFmpeg Command</button>
+                    <button class="btn btn--secondary" id="resetAll">Reset All</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Video Upload Section -->
+            <section class="upload-section" id="uploadSection">
+                <div class="upload-zone" id="uploadZone">
+                    <div class="upload-zone__content">
+                        <div class="upload-icon">📹</div>
+                        <h3>Upload Video or Enter URL</h3>
+                        <p>Drop MP4 or MOV files here, or enter a video URL</p>
+                        <input type="file" id="videoFile" accept="video/mp4,video/quicktime" style="display: none;">
+                        <div class="upload-zone__actions">
+                            <button class="btn btn--primary" id="chooseFileBtn">Choose File</button>
+                            <span>or</span>
+                            <input type="url" class="form-control upload-zone__url" placeholder="Enter video URL..." id="videoUrl">
+                            <button class="btn btn--secondary" id="loadUrlBtn">Load URL</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Video Player Section -->
+            <section class="video-section" id="videoSection">
+                <div class="video-container">
+                    <div class="video-player">
+                        <video id="videoPlayer" preload="auto" muted>
+                            <source src="" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                        <div class="video-overlay">
+                            <div class="loop-markers">
+                                <div class="loop-marker loop-marker--in" id="loopIn"></div>
+                                <div class="loop-marker loop-marker--out" id="loopOut"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Video Controls -->
+                    <div class="video-controls">
+                        <button class="btn btn--secondary" id="playPause">▶</button>
+                        <span class="time-display" id="currentTime">00:00:00</span>
+                        <div class="timeline-container">
+                            <div class="timeline" id="timeline">
+                                <div class="timeline-progress" id="timelineProgress"></div>
+                                <div class="timeline-handle" id="timelineHandle"></div>
+                                <div class="loop-region" id="loopRegion"></div>
+                            </div>
+                        </div>
+                        <span class="time-display" id="duration">00:00:00</span>
+                        <div class="volume-control">
+                            <button id="muteToggle">🔊</button>
+                            <input type="range" id="volumeSlider" min="0" max="100" value="50" class="slider">
+                        </div>
+                        <div class="timeline-zoom">
+                            <button class="btn btn--sm" id="zoomOut">-</button>
+                            <span id="zoomLevel">1x</span>
+                            <button class="btn btn--sm" id="zoomIn">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Control Panels -->
+                <div class="control-panels">
+                    <!-- Loop Settings Panel -->
+                    <div class="panel">
+                        <h3 class="panel__title">Loop Settings</h3>
+                        <div class="panel__content">
+                            <div class="form-group">
+                                <label class="form-label">Duration Presets</label>
+                                <div class="preset-buttons">
+                                    <button class="btn btn--sm preset-btn" data-duration="900">15m</button>
+                                    <button class="btn btn--sm preset-btn" data-duration="1800">30m</button>
+                                    <button class="btn btn--sm preset-btn" data-duration="3600">60m</button>
+                                </div>
+                                <input type="number" class="form-control" id="customDuration" placeholder="Custom (seconds)" min="1" max="7200">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Loop In Point</label>
+                                <input type="text" class="form-control" id="loopInTime" placeholder="00:00:00.000">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Loop Out Point</label>
+                                <input type="text" class="form-control" id="loopOutTime" placeholder="00:15:00.000">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Crossfade Duration: <span id="crossfadeDurationValue">2</span>s</label>
+                                <input type="range" id="crossfadeDuration" min="1" max="5" value="2" class="slider">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Crossfade Curve</label>
+                                <select class="form-control" id="crossfadeCurve">
+                                    <option value="linear">Linear</option>
+                                    <option value="ease-in">Ease In</option>
+                                    <option value="ease-out">Ease Out</option>
+                                    <option value="ease-in-out">Ease In-Out</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="previewCrossfade" checked>
+                                    Preview Crossfade
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Theme & Color Panel -->
+                    <div class="panel">
+                        <h3 class="panel__title">Theme & Color Grading</h3>
+                        <div class="panel__content">
+                            <div class="form-group">
+                                <label class="form-label">Theme Preset</label>
+                                <select class="form-control" id="themePreset">
+                                    <option value="">Custom</option>
+                                    <option value="rain_asmr">Rain ASMR</option>
+                                    <option value="jazz_cafe">Jazz Cafe</option>
+                                    <option value="fireplace">Fireplace</option>
+                                    <option value="ocean">Ocean</option>
+                                </select>
+                            </div>
+                            
+                            <div class="color-controls" id="colorControls">
+                                <div class="form-group">
+                                    <label class="form-label">Exposure: <span id="exposureValue">0.0</span></label>
+                                    <input type="range" id="exposure" min="-1" max="1" step="0.1" value="0" class="slider">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Temperature: <span id="temperatureValue">0</span></label>
+                                    <input type="range" id="temperature" min="-500" max="500" step="50" value="0" class="slider">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Tint: <span id="tintValue">0</span></label>
+                                    <input type="range" id="tint" min="-100" max="100" step="10" value="0" class="slider">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Contrast: <span id="contrastValue">0.0</span></label>
+                                    <input type="range" id="contrast" min="0" max="1" step="0.1" value="0" class="slider">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Highlights: <span id="highlightsValue">0.0</span></label>
+                                    <input type="range" id="highlights" min="-1" max="1" step="0.1" value="0" class="slider">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Shadows: <span id="shadowsValue">0.0</span></label>
+                                    <input type="range" id="shadows" min="-1" max="1" step="0.1" value="0" class="slider">
+                                </div>
+                                
+                                <button class="btn btn--secondary btn--sm" id="resetColors">Reset to Defaults</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Audio Settings Panel -->
+                    <div class="panel">
+                        <h3 class="panel__title">Audio Settings</h3>
+                        <div class="panel__content">
+                            <div class="form-group">
+                                <label class="form-label">Audio Track (Optional)</label>
+                                <input type="file" class="form-control" id="audioFile" accept="audio/*">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Audio URL</label>
+                                <input type="url" class="form-control" id="audioUrl" placeholder="Enter audio URL...">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Normalization Target</label>
+                                <select class="form-control" id="audioNormalization">
+                                    <option value="-16">-16 LUFS (Recommended)</option>
+                                    <option value="-12">-12 LUFS</option>
+                                    <option value="-20">-20 LUFS</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Audio Codec</label>
+                                <select class="form-control" id="audioCodec">
+                                    <option value="aac_256">AAC 256 kbps</option>
+                                    <option value="aac_320">AAC 320 kbps</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Fade Duration: <span id="audioFadeValue">500</span>ms</label>
+                                <input type="range" id="audioFade" min="100" max="2000" step="100" value="500" class="slider">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Export Settings Panel -->
+                    <div class="panel">
+                        <h3 class="panel__title">Export Settings</h3>
+                        <div class="panel__content">
+                            <div class="form-group">
+                                <label class="form-label">Resolution</label>
+                                <select class="form-control" id="resolution">
+                                    <option value="720p">720p (1280x720)</option>
+                                    <option value="1080p" selected>1080p (1920x1080)</option>
+                                    <option value="4K">4K (3840x2160)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Scaling Mode</label>
+                                <select class="form-control" id="scalingMode">
+                                    <option value="letterbox">Letterbox (Preserve Aspect)</option>
+                                    <option value="cover">Cover (Crop to Fill)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Video Bitrate: <span id="bitrateValue">5000</span> kbps</label>
+                                <input type="range" id="videoBitrate" min="1000" max="20000" step="500" value="5000" class="slider">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Color Profile</label>
+                                <select class="form-control" id="colorProfile">
+                                    <option value="rec709" selected>Rec.709</option>
+                                    <option value="srgb">sRGB</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Keyframe Interval: <span id="keyframeValue">2</span>s</label>
+                                <input type="range" id="keyframeInterval" min="1" max="5" value="2" class="slider">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Demo Section for Testing -->
+            <section class="demo-section" id="demoSection">
+                <div class="card">
+                    <div class="card__body">
+                        <h3>Demo Mode</h3>
+                        <p>You can test all controls without loading a video. Use the panels on the right to adjust settings and generate FFmpeg commands.</p>
+                        <button class="btn btn--primary" id="enableDemo">Enable Demo Mode</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- FFmpeg Command Modal -->
+        <div class="modal hidden" id="commandModal">
+            <div class="modal-backdrop" onclick="closeModal()"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Generated FFmpeg Command</h2>
+                    <button class="modal-close" onclick="closeModal()">×</button>
+                </div>
+                <div class="modal-body">
+                    <p>Copy this command to create your seamless loop:</p>
+                    <div class="command-output">
+                        <pre id="ffmpegCommand">ffmpeg -i input.mp4 -filter_complex "[0:v]fade=t=in:st=0:d=2,fade=t=out:st=898:d=2,scale=1920:1080[v]" -map "[v]" -map 0:a -c:a aac -b:a 256k -c:v libx264 -preset medium -crf 18 -g 60 -keyint_min 60 -movflags +faststart -ss 0 -t 900 output.mp4</pre>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn btn--primary" id="copyCommand">Copy to Clipboard</button>
+                        <button class="btn btn--secondary" onclick="closeModal()">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div class="toast-container" id="toastContainer"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
